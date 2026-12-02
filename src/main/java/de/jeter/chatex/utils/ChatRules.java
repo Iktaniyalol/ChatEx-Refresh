@@ -19,6 +19,7 @@
  */
 package de.jeter.chatex.utils;
 
+import de.jeter.chatex.ChatEx;
 import de.jeter.chatex.text.Fmt;
 import de.jeter.chatex.utils.adManager.AdManager;
 import de.jeter.chatex.utils.adManager.SimpleAdManager;
@@ -46,21 +47,36 @@ public final class ChatRules {
      * @return true if the text is allowed. Otherwise the player already got the message.
      */
     public static boolean check(Player player, String message, boolean spam, boolean ads, boolean words) {
+        String plain = Fmt.plain(message);
+
         if (spam) {
             AntiSpamManager spamManager = AntiSpamManager.getInstance();
-            if (!spamManager.isAllowed(player)) {
-                Map<String, String> values = new HashMap<>();
-                values.put("%time%", String.valueOf(spamManager.getRemainingSeconds(player)));
-                Locales.ANTI_SPAM_DENIED.send(player, values);
+            AntiSpamManager.Verdict verdict = spamManager.check(player, plain);
+            if (verdict != AntiSpamManager.Verdict.ALLOWED) {
+                if (verdict == AntiSpamManager.Verdict.COOLDOWN || verdict == AntiSpamManager.Verdict.RATE) {
+                    long seconds = verdict == AntiSpamManager.Verdict.RATE
+                            ? spamManager.getRateRemainingSeconds(player)
+                            : spamManager.getRemainingSeconds(player);
+                    Map<String, String> values = new HashMap<>();
+                    values.put("%time%", String.valueOf(seconds));
+                    Locales.ANTI_SPAM_DENIED.send(player, values);
+                } else if (verdict == AntiSpamManager.Verdict.REPEAT) {
+                    Locales.ANTI_SPAM_REPEAT.send(player);
+                } else if (verdict == AntiSpamManager.Verdict.GLYPHS) {
+                    Locales.ANTI_SPAM_GLYPHS.send(player);
+                }
+
+                if (verdict != AntiSpamManager.Verdict.COOLDOWN && spamManager.registerViolation(player)) {
+                    kickForSpam(player);
+                }
                 return false;
             }
-            spamManager.update(player);
+            spamManager.record(player, plain);
         }
 
         // Everything the player typed is checked: the visible text (colors must not hide an ad,
         // "exa&cmple.com") AND the raw string, which also contains the values of tags like
         // <click:open_url:...> and <hover:show_text:'...'>.
-        String plain = Fmt.plain(message);
 
         if (ads) {
             AdManager manager = adManager();
@@ -86,5 +102,11 @@ public final class ChatRules {
             }
         }
         return true;
+    }
+
+    private static void kickForSpam(Player player) {
+        String reason = Locales.ANTI_SPAM_KICK.getString(player);
+        ChatEx.getInstance().getTaskManager().runForEntity(player, () -> player.kickPlayer(reason));
+        ChatEx.getInstance().getLogger().info("[AntiSpam] Kicked " + player.getName() + " for chat spam");
     }
 }
