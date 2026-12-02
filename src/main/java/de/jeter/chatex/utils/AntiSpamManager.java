@@ -36,7 +36,7 @@ public class AntiSpamManager {
     }
 
     private static final String ALLOWED_SYMBOLS = ".,!?;:'()[]{}<>-_=*~^|@#%&$№«»…—–";
-    private static final long KICK_WINDOW_MILLIS = 60_000L;
+    private static final long MUTE_WINDOW_MILLIS = 60_000L;
 
     private static final AntiSpamManager INSTANCE = new AntiSpamManager();
 
@@ -107,14 +107,14 @@ public class AntiSpamManager {
     }
 
     public boolean registerViolation(Player player) {
-        int threshold = Config.ANTISPAM_KICK_AFTER.getInt();
+        int threshold = Config.ANTISPAM_MUTE_AFTER.getInt();
         if (threshold <= 0) {
             return false;
         }
 
         ConcurrentLinkedDeque<Long> list = violations.computeIfAbsent(player.getUniqueId(), k -> new ConcurrentLinkedDeque<>());
         list.addLast(System.currentTimeMillis());
-        prune(list, System.currentTimeMillis(), KICK_WINDOW_MILLIS);
+        prune(list, System.currentTimeMillis(), MUTE_WINDOW_MILLIS);
         return list.size() >= threshold;
     }
 

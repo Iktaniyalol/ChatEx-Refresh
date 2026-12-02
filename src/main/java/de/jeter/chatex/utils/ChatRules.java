@@ -24,6 +24,7 @@ import de.jeter.chatex.text.Fmt;
 import de.jeter.chatex.utils.adManager.AdManager;
 import de.jeter.chatex.utils.adManager.SimpleAdManager;
 import de.jeter.chatex.utils.adManager.SmartAdManager;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.HashMap;
@@ -67,7 +68,7 @@ public final class ChatRules {
                 }
 
                 if (verdict != AntiSpamManager.Verdict.COOLDOWN && spamManager.registerViolation(player)) {
-                    kickForSpam(player);
+                    muteForSpam(player);
                 }
                 return false;
             }
@@ -104,9 +105,15 @@ public final class ChatRules {
         return true;
     }
 
-    private static void kickForSpam(Player player) {
-        String reason = Locales.ANTI_SPAM_KICK.getString(player);
-        ChatEx.getInstance().getTaskManager().runForEntity(player, () -> player.kickPlayer(reason));
-        ChatEx.getInstance().getLogger().info("[AntiSpam] Kicked " + player.getName() + " for chat spam");
+    private static void muteForSpam(Player player) {
+        int minutes = Config.ANTISPAM_MUTE_MINUTES.getInt();
+        if (minutes <= 0) {
+            return;
+        }
+        String reason = Config.ANTISPAM_MUTE_REASON.getString();
+        String cmd = "litebans:mute " + player.getName() + " " + minutes + "m " + reason;
+        ChatEx.getInstance().getTaskManager().runForEntity(player, () -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd));
+        Locales.ANTI_SPAM_MUTE.send(player, Map.of("%time%", String.valueOf(minutes)));
+        ChatEx.getInstance().getLogger().info("[AntiSpam] Muted " + player.getName() + " for chat spam (" + minutes + "m)");
     }
 }
