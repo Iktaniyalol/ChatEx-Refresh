@@ -101,6 +101,7 @@ public enum Locales {
     ANTI_SPAM_DENIED("Messages.AntiSpam.Denied", "&fSpam is not allowed! Please wait another &#CA2C92%time% seconds&r&f!"),
     ANTI_SPAM_REPEAT("Messages.AntiSpam.Repeat", "&fPlease do not repeat the same message over and over!"),
     ANTI_SPAM_GLYPHS("Messages.AntiSpam.Glyphs", "&fYour message contains too many unusual symbols!"),
+    ANTI_SPAM_WARN("Messages.AntiSpam.Warn", "&8[&6!&8]&r &fWarning for &6chat spam&f: &e%left%&f more and you will be &cmuted&f."),
     ANTI_SPAM_MUTE("Messages.AntiSpam.Mute", "&8[&6!&8]&r &fYou were &cmuted&f for &6chat spam&f for &e%time% minutes&f."),
     PLAYER_JOIN("Messages.Player.Join", "&f● &#6495ED%prefix%%displayname%%suffix%&r &fjoined the game!"),
     PLAYER_JOIN_FIRST_TIME("Messages.Player.JoinFirstTime", "&f● &#6495ED%prefix%%displayname%%suffix%&r &fjoined the server for the first time!"),

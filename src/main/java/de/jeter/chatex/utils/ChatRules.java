@@ -67,8 +67,17 @@ public final class ChatRules {
                     Locales.ANTI_SPAM_GLYPHS.send(player);
                 }
 
-                if (verdict != AntiSpamManager.Verdict.COOLDOWN && spamManager.registerViolation(player)) {
-                    muteForSpam(player);
+                if (verdict != AntiSpamManager.Verdict.COOLDOWN) {
+                    int violations = spamManager.registerViolation(player);
+                    int muteAt = Config.ANTISPAM_MUTE_AFTER.getInt();
+                    int warnAt = Config.ANTISPAM_WARN_AFTER.getInt();
+                    if (muteAt > 0 && violations >= muteAt) {
+                        muteForSpam(player);
+                    } else if (warnAt > 0 && violations == warnAt) {
+                        Map<String, String> values = new HashMap<>();
+                        values.put("%left%", String.valueOf(Math.max(muteAt - violations, 0)));
+                        Locales.ANTI_SPAM_WARN.send(player, values);
+                    }
                 }
                 return false;
             }

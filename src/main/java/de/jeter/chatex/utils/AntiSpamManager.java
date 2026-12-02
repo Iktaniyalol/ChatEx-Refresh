@@ -106,16 +106,11 @@ public class AntiSpamManager {
         }
     }
 
-    public boolean registerViolation(Player player) {
-        int threshold = Config.ANTISPAM_MUTE_AFTER.getInt();
-        if (threshold <= 0) {
-            return false;
-        }
-
+    public int registerViolation(Player player) {
         ConcurrentLinkedDeque<Long> list = violations.computeIfAbsent(player.getUniqueId(), k -> new ConcurrentLinkedDeque<>());
         list.addLast(System.currentTimeMillis());
         prune(list, System.currentTimeMillis(), MUTE_WINDOW_MILLIS);
-        return list.size() >= threshold;
+        return list.size();
     }
 
     public long getRemainingSeconds(Player player) {
